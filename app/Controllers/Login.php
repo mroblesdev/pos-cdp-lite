@@ -90,7 +90,7 @@ class Login extends BaseController
         $post = $this->request->getPost(['password']);
 
         $hash = password_hash($post['password'], PASSWORD_DEFAULT);
-        $usuarioModel->update($this->session->get('usuarioId'), ['password' => $hash]);
+        //$usuarioModel->update($this->session->get('usuarioId'), ['password' => $hash]);
 
         return redirect()->back()->withInput()->with('success', 'Contraseña actualizada correctamente.');
     }

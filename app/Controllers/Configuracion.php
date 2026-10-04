@@ -54,7 +54,7 @@ class Configuracion extends BaseController
         $post = $this->request->getPost(['tienda_nombre', 'tienda_telefono', 'tienda_direccion', 'ticket_leyenda', 'ventas_folio']);
 
         foreach ($post as $indice => $valor) {
-            $this->configuracionModel->actualizarRegistro($indice, $valor);
+            //$this->configuracionModel->actualizarRegistro($indice, $valor);
         }
 
         return redirect()->to('datos')->with('success', '¡Actualizado Correctamente!');

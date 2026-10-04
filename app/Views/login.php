@@ -42,18 +42,21 @@
                                     <form action="<?= base_url('login'); ?>" method="post" autocomplete="off">
                                         <?= csrf_field(); ?>
                                         <div class="form-floating mb-3">
-                                            <input class="form-control" id="usuario" name="usuario" type="text" placeholder="Usuario" required autofocus>
+                                            <input class="form-control" id="usuario" name="usuario" type="text" placeholder="Usuario" value="admin" required>
                                             <label for="usuario">Usuario</label>
                                         </div>
                                         <div class="form-floating mb-3">
-                                            <input class="form-control" id="password" name="password" type="password" placeholder="Contraseña" required>
+                                            <input class="form-control" id="password" name="password" type="password" placeholder="Contraseña" required autofocus>
                                             <label for="password">Contraseña</label>
                                         </div>
+                                        
+                                        <p>Contraseña: <b>M2g*97K-Sh</b></p>
+                                        
                                         <div class="d-flex align-items-center justify-content-end mt-4 mb-0">
                                             <button type="submit" class="btn btn-primary">Ingresar</button>
                                         </div>
                                     </form>
-
+                                    
                                     <!-- Mensajes de validación -->
                                     <?php if (session()->getFlashdata('errors') !== null) : ?>
                                         <div class="alert alert-danger my-3" role="alert">
