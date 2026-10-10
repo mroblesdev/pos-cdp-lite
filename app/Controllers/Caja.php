@@ -89,7 +89,7 @@ class Caja extends BaseController
         $res['datos'] = $this->cargaProductos($idVenta);
         $res['total'] = number_format($temporalModel->totalPorVenta($idVenta), 2, '.', ',');
         $res['error'] = $error;
-        echo json_encode($res);
+        return $this->response->setJSON($res);
     }
 
     // Elimina producto de tabla "temporal_caja" por id_producto e id_venta
@@ -124,7 +124,7 @@ class Caja extends BaseController
         $res['total'] = number_format($temporalModel->totalPorVenta($idVenta), 2, '.', ',');
         $res['error'] = '';
 
-        echo json_encode($res);
+        return $this->response->setJSON($res);
     }
 
     // Carga los productos de la venta a una tabla HTML

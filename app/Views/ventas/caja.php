@@ -10,7 +10,7 @@
  * @author mroblesdev
  */
 
-$idVentaTmp = uniqid();
+$idVentaTmp = bin2hex(random_bytes(16));
 
 $this->extend('plantilla/layout');
 $this->section('style');
@@ -138,12 +138,17 @@ $this->section('script');
             select: function(event, ui) {
                 event.preventDefault();
                 $("#codigo").val(ui.item.value);
-                setTimeout(
-                    function() {
-                        e = jQuery.Event("keypress");
-                        e.which = 13;
-                        enviaProducto(e, ui.item.value, 1);
-                    }, 500);
+
+                // Con Enter, el keyup que sigue en #codigo ya agrega el producto (onkeyup → enviaProducto).
+                // Se agrega directo al elegir con el mouse o con Tab.
+                const origen = event.originalEvent?.originalEvent;
+                if (origen?.type === 'keydown' && origen.which === 13) {
+                    return;
+                }
+
+                e = jQuery.Event("keypress");
+                e.which = 13;
+                enviaProducto(e, ui.item.value, 1);
             }
         });
 
@@ -188,6 +193,7 @@ $this->section('script');
     function agregarProducto(codigo, cantidad) {
         $.ajax({
             method: "POST",
+            dataType: "json",
             url: `${baseUrl}/caja/inserta`,
             data: {
                 '<?= csrf_token(); ?>': '<?= csrf_hash(); ?>',
@@ -196,13 +202,13 @@ $this->section('script');
                 id_venta: idVenta
             },
             success: function(response) {
-                if (response && response != "") {
+                if (response) {
                     $('#codigo').autocomplete('close');
                     $("#codigo").val('');
 
-                    var resultado = JSON.parse(response);
+                    var resultado = response;
 
-                    $("#resultado_error").html(resultado.error);
+                    $("#resultado_error").text(resultado.error);
                     $('#tablaProductos tbody').empty();
                     $("#tablaProductos tbody").append(resultado.datos);
                     $("#total").val(resultado.total);
@@ -215,6 +221,7 @@ $this->section('script');
     function eliminaProducto(idProducto, idVenta) {
         $.ajax({
             method: "POST",
+            dataType: "json",
             url: `${baseUrl}/caja/elimina`,
             data: {
                 '<?= csrf_token(); ?>': '<?= csrf_hash(); ?>',
@@ -222,12 +229,12 @@ $this->section('script');
                 id_venta: idVenta,
             },
             success: function(response) {
-                if (response && response != "") {
+                if (response) {
                     $('#codigo').val('');
 
-                    let resultado = JSON.parse(response);
+                    let resultado = response;
 
-                    $("#resultado_error").html('');
+                    $("#resultado_error").text('');
                     $('#tablaProductos tbody').empty();
                     $("#tablaProductos tbody").append(resultado.datos);
                     $("#total").val(resultado.total);

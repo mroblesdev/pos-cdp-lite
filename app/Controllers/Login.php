@@ -32,7 +32,7 @@ class Login extends BaseController
         ];
 
         if (!$this->validate($reglas)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->listErrors());
+            return redirect()->back()->with('errors', $this->validator->listErrors());
         }
 
         $usuarioModel = new UsuariosModel();
@@ -45,7 +45,7 @@ class Login extends BaseController
             return redirect()->to(base_url('inicio'));
         }
 
-        return redirect()->back()->withInput()->with('errors', 'El usuario y/o contraseña son incorrectos.');
+        return redirect()->back()->with('errors', 'El usuario y/o contraseña son incorrectos.');
     }
 
     private function configurarSesion($usuarioData)
@@ -83,7 +83,7 @@ class Login extends BaseController
         ];
 
         if (!$this->validate($reglas)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->listErrors());
+            return redirect()->back()->with('errors', $this->validator->listErrors());
         }
 
         $usuarioModel = new UsuariosModel();
@@ -92,6 +92,6 @@ class Login extends BaseController
         $hash = password_hash($post['password'], PASSWORD_DEFAULT);
         $usuarioModel->update($this->session->get('usuarioId'), ['password' => $hash]);
 
-        return redirect()->back()->withInput()->with('success', 'Contraseña actualizada correctamente.');
+        return redirect()->back()->with('success', 'Contraseña actualizada correctamente.');
     }
 }

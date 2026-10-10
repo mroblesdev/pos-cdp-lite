@@ -162,6 +162,6 @@ class Productos extends BaseController
             }
         }
 
-        echo json_encode($resultado);
+        return $this->response->setJSON($resultado);
     }
 }

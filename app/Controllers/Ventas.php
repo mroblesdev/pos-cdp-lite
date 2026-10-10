@@ -54,14 +54,22 @@ class Ventas extends BaseController
             return redirect()->back()->with('errors', 'Venta no válida.');
         }
 
-        $total = $temporalModel->totalPorVenta($idVentaTmp);
-
-        if ($total <= 0) {
-            return redirect()->back()->with('errors', 'No se puede registrar una venta sin productos.');
-        }
-
         $db = db_connect();
         $db->transStart();
+
+        // Bloquea las filas del carrito dentro de la transacción: un doble envío
+        // concurrente espera aquí y, al continuar, ya no encuentra productos.
+        $ventaTmp = $db->query(
+            'SELECT id_producto, nombre, cantidad, precio, importe FROM temporal_caja WHERE id_venta = ? FOR UPDATE',
+            [$idVentaTmp]
+        )->getResultArray();
+
+        $total = round((float) array_sum(array_column($ventaTmp, 'importe')), 2);
+
+        if ($total <= 0) {
+            $db->transRollback();
+            return redirect()->back()->with('errors', 'No se puede registrar una venta sin productos.');
+        }
 
         $datos = [
             'folio' => str_pad($configModel->ultimoFolio(), 10, 0, STR_PAD_LEFT),
@@ -75,8 +83,6 @@ class Ventas extends BaseController
 
         if ($idVenta) {
             $configModel->siguienteFolio();
-
-            $ventaTmp = $temporalModel->where('id_venta', $idVentaTmp)->findAll();
 
             $detalleVentasModel = new DetalleVentasModel();
             $productosModel     = new ProductosModel();
@@ -233,7 +239,16 @@ class Ventas extends BaseController
         $db = db_connect();
         $db->transStart();
 
-        $this->ventasModel->update($id, ['activo' => 0]);
+        // Cambio atómico de estado: solo una petición concurrente puede pasar de activo=1 a 0
+        $db->table('ventas')
+            ->where('id', $id)
+            ->where('activo', 1)
+            ->update(['activo' => 0, 'fecha_modifica' => date('Y-m-d H:i:s')]);
+
+        if ($db->affectedRows() < 1) {
+            $db->transRollback();
+            return redirect()->to(base_url('ventas'));
+        }
 
         $detalleVentasModel = new DetalleVentasModel();
         $productosModel     = new ProductosModel();

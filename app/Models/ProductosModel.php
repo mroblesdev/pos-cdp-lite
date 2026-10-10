@@ -58,6 +58,10 @@ class ProductosModel extends Model
     // Actualiza existencia del producto
     public function actualizaStock($idProducto, $cantidad, $operador = '+')
     {
+        if (!in_array($operador, ['+', '-'], true)) {
+            throw new \InvalidArgumentException('Operador no válido.');
+        }
+
         $cantidad = (float) $cantidad;
 
         $builder = $this->where('id', $idProducto)
